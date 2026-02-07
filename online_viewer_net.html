@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>P1S Fire Hesaplayıcı (Güncel)</title>
+<style>
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: #f0f2f5;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+    }
+    .container {
+        background: white;
+        padding: 30px 25px;
+        border-radius: 12px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        width: 400px;
+    }
+    h2 {
+        text-align: center;
+        color: #1e90ff;
+        margin-bottom: 20px;
+    }
+    label {
+        display: block;
+        margin-top: 15px;
+        font-weight: 500;
+    }
+    input[type=number] {
+        width: 100%;
+        padding: 10px;
+        margin-top: 5px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        box-sizing: border-box;
+    }
+    button {
+        width: 100%;
+        padding: 12px;
+        margin-top: 20px;
+        border: none;
+        border-radius: 6px;
+        background: #1e90ff;
+        color: white;
+        font-size: 16px;
+        cursor: pointer;
+    }
+    button:hover {
+        background: #007acc;
+    }
+    .result {
+        margin-top: 20px;
+        background: #f4f4f4;
+        padding: 15px;
+        border-radius: 8px;
+        font-weight: 500;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>P1S Fire Hesaplayıcı</h2>
+
+    <label>Baskı gramı (g)</label>
+    <input type="number" id="printGram" placeholder="Örn: 120">
+
+    <label>Filament fiyatı (TL / kg)</label>
+    <input type="number" id="filamentPrice" placeholder="Örn: 700">
+
+    <label>Baskı süresi (saat)</label>
+    <input type="number" id="printTime" placeholder="Örn: 2">
+
+    <label>Elektrik fiyatı (TL / kWh)</label>
+    <input type="number" id="electricPrice" value="1.73">
+
+    <button onclick="hesapla()">HESAPLA</button>
+
+    <div class="result" id="result"></div>
+</div>
+
+<script>
+function hesapla() {
+    let printGram = Number(document.getElementById("printGram").value);
+    let filamentPrice = Number(document.getElementById("filamentPrice").value);
+    let printTime = Number(document.getElementById("printTime").value);
+    let electricPrice = Number(document.getElementById("electricPrice").value);
+
+    if (isNaN(printGram) || isNaN(filamentPrice) || isNaN(printTime) || isNaN(electricPrice)) {
+        alert("Lütfen tüm alanları doldurun!");
+        return;
+    }
+
+    let gramPrice = filamentPrice / 1000;
+
+    // Maksimum fireyi %20'ye indir, nozül + renkli fire toplam %22
+    let nozzleWaste = printGram * 0.02; // %2
+    let colorWaste = printGram * 0.20;  // %20
+    let totalWaste = nozzleWaste + colorWaste;
+
+    let filamentCost = printGram * gramPrice;
+    let wasteCost = totalWaste * gramPrice;
+    let electricCost = printTime * 0.25 * electricPrice;
+
+    let total = filamentCost + wasteCost + electricCost;
+
+    document.getElementById("result").innerHTML = `
+        <b>Filament gideri:</b> ${filamentCost.toFixed(2)} TL<br>
+        <b>Fire gideri:</b> ${wasteCost.toFixed(2)} TL<br>
+        <b>Elektrik gideri:</b> ${electricCost.toFixed(2)} TL<br><hr>
+        <b>Toplam maliyet:</b> ${total.toFixed(2)} TL
+    `;
+}
+</script>
+
+</body>
+</html>
